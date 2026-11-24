@@ -1,0 +1,17 @@
+---
+- name: Установить и включить tuned
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Установить пакет tuned из стандартного репозитория
+      ansible.builtin.package:
+        name: tuned
+        state: present
+
+    - name: Запустить tuned и добавить в автозагрузку
+      ansible.builtin.systemd:
+        name: tuned
+        state: started
+        enabled: true
+        daemon_reload: true

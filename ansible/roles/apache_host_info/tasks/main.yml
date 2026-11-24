@@ -1,0 +1,66 @@
+---
+- name: Установить Apache
+  ansible.builtin.package:
+    name: "{{ apache_package }}"
+    state: present
+
+- name: Развернуть конфигурационный файл Apache (триггер handler)
+  ansible.builtin.template:
+    src: custom.conf.j2
+    dest: "{{ apache_conf_dest }}"
+    mode: "0644"
+  notify: restart apache
+
+- name: На Debian включить конфигурацию
+  ansible.builtin.command: a2enconf custom
+  args:
+    creates: /etc/apache2/conf-enabled/custom.conf
+  when: ansible_os_family == "Debian"
+  notify: restart apache
+
+- name: Развернуть index.html с характеристиками хоста
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: "0644"
+  # index.html не требует перезапуска Apache
+
+- name: Открыть порт 80 (firewalld, если используется)
+  ansible.posix.firewalld:
+    port: 80/tcp
+    permanent: true
+    state: enabled
+    immediate: true
+  when:
+    - ansible_os_family == "RedHat"
+    - "'firewalld' in ansible_facts.services"
+    - ansible_facts.services.firewalld.state == "running"
+  ignore_errors: true
+
+- name: Открыть порт 80 (ufw, если используется)
+  community.general.ufw:
+    rule: allow
+    port: "80"
+    proto: tcp
+  when: ansible_os_family == "Debian"
+  ignore_errors: true
+
+- name: Запустить Apache и добавить в автозагрузку
+  ansible.builtin.service:
+    name: "{{ apache_service }}"
+    state: started
+    enabled: true
+
+- name: Проверить доступность сайта (код 200)
+  ansible.builtin.uri:
+    url: "http://{{ ansible_default_ipv4.address | default(ansible_host) }}/"
+    status_code: 200
+    return_content: false
+  register: web_check
+  retries: 3
+  delay: 2
+  until: web_check.status == 200
+
+- name: Вывести результат проверки
+  ansible.builtin.debug:
+    msg: "Сайт доступен, код ответа: {{ web_check.status }}"

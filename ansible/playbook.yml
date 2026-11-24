@@ -1,0 +1,6 @@
+---
+- name: Развёртывание Apache с информационной страницей хоста
+  hosts: all
+  become: true
+  roles:
+    - role: apache_host_info

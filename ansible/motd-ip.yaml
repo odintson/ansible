@@ -1,0 +1,20 @@
+---
+- name: Изменить приветствие системы (MOTD) с IP и hostname
+  hosts: all
+  become: true
+  gather_facts: true
+
+  vars:
+    motd_message: |
+      Добро пожаловать на хост {{ ansible_hostname }}!
+      IP-адрес: {{ ansible_default_ipv4.address | default(ansible_all_ipv4_addresses[0] | default('не определён')) }}
+      Хорошего дня, системный администратор!
+
+  tasks:
+    - name: Записать новое приветствие в /etc/motd
+      ansible.builtin.copy:
+        content: "{{ motd_message }}"
+        dest: /etc/motd
+        mode: "0644"
+        owner: root
+        group: root

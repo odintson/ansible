@@ -1,0 +1,19 @@
+---
+- name: Изменить приветствие системы (MOTD)
+  hosts: all
+  become: true
+
+  vars:
+    motd_message: |
+      Добро пожаловать на сервер!
+      Этот хост управляется Ansible.
+      Приятной работы!
+
+  tasks:
+    - name: Записать новое приветствие в /etc/motd
+      ansible.builtin.copy:
+        content: "{{ motd_message }}"
+        dest: /etc/motd
+        mode: "0644"
+        owner: root
+        group: root
