@@ -1,6 +1,6 @@
 ---
 - name: Скачать и распаковать архив Apache Kafka
-  hosts: 192.168.224.32
+  hosts: k8s-node-1
   become: true
 
   vars:

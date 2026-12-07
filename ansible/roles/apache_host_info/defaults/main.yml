@@ -1,0 +1,9 @@
+---
+apache_package: >-
+  {{ 'httpd' if ansible_os_family == 'RedHat' else 'apache2' }}
+
+apache_service: >-
+  {{ 'httpd' if ansible_os_family == 'RedHat' else 'apache2' }}
+
+apache_conf_dest: >-
+  {{ '/etc/httpd/conf.d/custom.conf' if ansible_os_family == 'RedHat' else '/etc/apache2/conf-available/custom.conf' }}

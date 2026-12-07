@@ -1,6 +1,6 @@
 ---
 - name: Развёртывание Apache с информационной страницей хоста
-  hosts: all
+  hosts: k8s-node-1
   become: true
   roles:
     - role: apache_host_info
