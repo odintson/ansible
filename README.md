@@ -26,7 +26,7 @@
 
 1. Скачать архив Apache-kafka
 
-Скриншот - 1 к заданию 1   ![alt text]https://github.com/odintson/ansible/tree/main/img/apache-kafka.jpg
+Скриншот - 1 к заданию 1   ![alt text](https://github.com/odintson/ansible/tree/main/img/apache-kafka.jpg)
 
 
 `При необходимости прикрепитe сюда скриншоты
